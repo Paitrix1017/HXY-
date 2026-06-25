@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基于 AI 分析的十字路口红绿灯灯时长实时调控系统</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f3f6fb;
+      color: #1f2937;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: white;
+      padding: 24px 40px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 20px;
+      border-left: 5px solid #2563eb;
+      padding-left: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      background: white;
+    }
+
+    input[type="range"] {
+      padding: 0;
+    }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .dynamic-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .range-value {
+      color: #2563eb;
+      font-weight: 800;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .success {
+      background: #059669;
+      color: white;
+    }
+
+    .danger {
+      background: #dc2626;
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .visual-panel {
+      margin-bottom: 18px;
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .visual-panel h3 {
+      margin: 0 0 12px;
+      color: #1d4ed8;
+      font-size: 20px;
+    }
+
+    .intersection-window {
+      width: 100%;
+      height: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #c7d2fe;
+      background: #dbeafe;
+      box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .visual-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .result-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .metric .name {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .metric .value {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .big-result {
+      margin-top: 18px;
+      padding: 18px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+    }
+
+    .big-result h3 {
+      margin-top: 0;
+      color: #1d4ed8;
+    }
+
+    .light-plan {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .green-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .red-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .warning {
+      margin-top: 14px;
+      padding: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      color: #92400e;
+      line-height: 1.7;
+    }
+
+    .log {
+      margin-top: 16px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 14px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1000px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .dynamic-list,
+      .result-main,
+      .light-plan {
+        grid-template-columns: 1fr;
+      }
+
+      .intersection-window {
+        height: 420px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .btn-row {
+        display: none;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>基于 AI 分析的十字路口红绿灯灯时长实时调控系统</h1>
+    <p>网页端模拟操作界面：根据环境、时间段、人流、车流和路口情况输出动态灯时长建议</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>一、仿真参数设置</h2>
+
+      <div class="form-grid">
+        <div>
+          <label for="environment">选择环境</label>
+          <select id="environment">
+            <option value="campus">学校 / 校园周边</option>
+            <option value="business">商圈 / 步行街周边</option>
+            <option value="residential">居民区路口</option>
+            <option value="mainroad">城市主干道路口</option>
+            <option value="hospital">医院周边路口</option>
+            <option value="industrial">工业园区路口</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="timePeriod">选择该环境下的时间段</label>
+          <select id="timePeriod"></select>
+        </div>
+
+        <div>
+          <label for="intersectionType">选择路口类型</label>
+          <select id="intersectionType">
+            <option value="cross">十字路口</option>
+            <option value="t">丁字路口</option>
+            <option value="y">Y 字路口</option>
+            <option value="schoolGate">学校门口单斑马线路口</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="roadCondition">选择路口情况</label>
+          <select id="roadCondition">
+            <option value="normal">正常通行</option>
+            <option value="crowded">轻度拥堵</option>
+            <option value="heavy">严重拥堵</option>
+            <option value="rain">雨雪天气 / 低能见度</option>
+            <option value="accident">事故 / 施工影响</option>
+            <option value="pedPriority">行人优先场景</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="cycle">红绿灯总周期 / 秒</label>
+          <input id="cycle" type="number" min="60" max="150" value="90" />
+        </div>
+
+        <div>
+          <label for="threshold">灯时调整触发阈值 / %</label>
+          <input id="threshold" type="number" min="5" max="50" value="20" />
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>二、人行横道单次通过人数</h2>
+        <div id="crosswalkList" class="dynamic-list"></div>
+      </div>
+
+      <div class="section">
+        <h2>三、单次红绿灯通过车辆数</h2>
+        <div id="vehicleList" class="dynamic-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="success" onclick="randomSimulate()">随机模拟当前环境</button>
+        <button class="primary" onclick="calculateResult()">生成调控结果</button>
+        <button class="secondary" onclick="resetForm()">重置参数</button>
+        <button class="danger" onclick="window.print()">打印结果</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>四、最终输出结果</h2>
+
+      <div class="visual-panel">
+        <h3>路口实时模拟窗口</h3>
+        <div id="intersectionVisual" class="intersection-window"></div>
+        <div class="visual-note" id="visualNote">
+          系统将根据当前选择的环境、时间段、路口类型、路口情况、人流量和车流量动态绘制路口状态。
+        </div>
+      </div>
+
+      <div class="result-main">
+        <div class="metric">
+          <div class="name">本周期行人总量</div>
+          <div class="value" id="totalPed">0 人</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">本周期车辆总量</div>
+          <div class="value" id="totalVeh">0 辆</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">行人后验概率 P(P|A)</div>
+          <div class="value" id="pedProb">0.00</div>
+        </div>
+
+        <div class="metric">
+          <div class="name">车辆后验概率 P(V|A)</div>
+          <div class="value" id="vehProb">0.00</div>
+        </div>
+      </div>
+
+      <div class="big-result">
+        <h3>AI 动态配时建议</h3>
+
+        <div class="light-plan">
+          <div class="metric green-box">
+            <div class="name">建议行人绿灯时长</div>
+            <div class="value" id="pedGreen">-- 秒</div>
+          </div>
+
+          <div class="metric red-box">
+            <div class="name">建议车辆绿灯总时长</div>
+            <div class="value" id="vehGreen">-- 秒</div>
+          </div>
+        </div>
+
+        <div class="warning" id="advice">
+          请先设置参数，然后点击“生成调控结果”。
+        </div>
+
+        <div class="log" id="log">系统等待输入……</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const timeOptions = {
+      campus: [
+        ["morningSchool", "上学高峰 07:00 - 08:30"],
+        ["noonSchool", "午间放学 11:30 - 13:00"],
+        ["eveningSchool", "放学高峰 17:00 - 18:30"],
+        ["normalSchool", "校园平峰时段"]
+      ],
+      business: [
+        ["businessMorning", "商圈上午平峰"],
+        ["businessNoon", "午餐高峰 11:30 - 13:30"],
+        ["businessEvening", "晚间消费高峰 18:00 - 21:00"],
+        ["businessNight", "夜间低流量"]
+      ],
+      residential: [
+        ["resMorning", "居民早高峰 07:00 - 09:00"],
+        ["resDay", "白天平峰"],
+        ["resEvening", "居民晚高峰 17:30 - 19:30"],
+        ["resNight", "夜间低流量"]
+      ],
+      mainroad: [
+        ["roadMorning", "主干道早高峰"],
+        ["roadDay", "主干道平峰"],
+        ["roadEvening", "主干道晚高峰"],
+        ["roadNight", "主干道夜间"]
+      ],
+      hospital: [
+        ["hospitalMorning", "上午就诊高峰"],
+        ["hospitalNoon", "午间平峰"],
+        ["hospitalEvening", "傍晚探视高峰"],
+        ["hospitalNight", "夜间急诊低流量"]
+      ],
+      industrial: [
+        ["factoryMorning", "上班通勤高峰"],
+        ["factoryDay", "园区白天平峰"],
+        ["factoryEvening", "下班通勤高峰"],
+        ["factoryNight", "夜间低流量"]
+      ]
+    };
+
+    const flowProfiles = {
+      campus: { ped: 65, veh: 35, pedPrior: 0.62, vehPrior: 0.38 },
+      business: { ped: 80, veh: 55, pedPrior: 0.60, vehPrior: 0.40 },
+      residential: { ped: 38, veh: 50, pedPrior: 0.45, vehPrior: 0.55 },
+      mainroad: { ped: 30, veh: 95, pedPrior: 0.30, vehPrior: 0.70 },
+      hospital: { ped: 55, veh: 60, pedPrior: 0.52, vehPrior: 0.48 },
+      industrial: { ped: 25, veh: 85, pedPrior: 0.28, vehPrior: 0.72 }
+    };
+
+    const timeFactor = {
+      morningSchool: [1.35, 0.90],
+      noonSchool: [1.25, 0.75],
+      eveningSchool: [1.55, 1.05],
+      normalSchool: [0.65, 0.55],
+
+      businessMorning: [0.75, 0.70],
+      businessNoon: [1.20, 0.85],
+      businessEvening: [1.55, 1.10],
+      businessNight: [0.35, 0.40],
+
+      resMorning: [0.95, 1.30],
+      resDay: [0.50, 0.60],
+      resEvening: [1.05, 1.45],
+      resNight: [0.25, 0.30],
+
+      roadMorning: [0.70, 1.55],
+      roadDay: [0.55, 0.95],
+      roadEvening: [0.80, 1.60],
+      roadNight: [0.30, 0.45],
+
+      hospitalMorning: [1.35, 1.10],
+      hospitalNoon: [0.75, 0.75],
+      hospitalEvening: [1.05, 0.90],
+      hospitalNight: [0.35, 0.45],
+
+      factoryMorning: [0.60, 1.55],
+      factoryDay: [0.40, 0.70],
+      factoryEvening: [0.70, 1.60],
+      factoryNight: [0.20, 0.35]
+    };
+
+    const roadConditionFactor = {
+      normal: { ped: 1.0, veh: 1.0, risk: "正常", extraPed: 0 },
+      crowded: { ped: 1.05, veh: 1.25, risk: "轻度拥堵", extraPed: 0 },
+      heavy: { ped: 1.10, veh: 1.60, risk: "严重拥堵", extraPed: 0 },
+      rain: { ped: 0.85, veh: 0.75, risk: "雨雪低能见度", extraPed: 5 },
+      accident: { ped: 0.80, veh: 0.55, risk: "事故或施工", extraPed: 3 },
+      pedPriority: { ped: 1.50, veh: 0.85, risk: "行人优先", extraPed: 10 }
+    };
+
+    const intersectionConfig = {
+      cross: { crosswalks: 4, lanes: 4, name: "十字路口", phases: 2 },
+      t: { crosswalks: 3, lanes: 3, name: "丁字路口", phases: 2 },
+      y: { crosswalks: 3, lanes: 3, name: "Y 字路口", phases: 3 },
+      schoolGate: { crosswalks: 1, lanes: 2, name: "学校门口单斑马线路口", phases: 1 }
+    };
+
+    const environment = document.getElementById("environment");
+    const timePeriod = document.getElementById("timePeriod");
+    const intersectionType = document.getElementById("intersectionType");
+    const roadCondition = document.getElementById("roadCondition");
+
+    environment.addEventListener("change", () => {
+      renderTimeOptions();
+      randomSimulate();
+    });
+
+    timePeriod.addEventListener("change", randomSimulate);
+
+    intersectionType.addEventListener("change", () => {
+      renderInputs();
+      randomSimulate();
+    });
+
+    roadCondition.addEventListener("change", randomSimulate);
+
+    document.getElementById("cycle").addEventListener("input", calculateResult);
+    document.getElementById("threshold").addEventListener("input", calculateResult);
+
+    function renderTimeOptions() {
+      const env = environment.value;
+      timePeriod.innerHTML = "";
+
+      timeOptions[env].forEach(item => {
+        const option = document.createElement("option");
+        option.value = item[0];
+        option.textContent = item[1];
+        timePeriod.appendChild(option);
+      });
+    }
+
+    function renderInputs() {
+      const type = intersectionType.value;
+      const config = intersectionConfig[type];
+
+      const crosswalkList = document.getElementById("crosswalkList");
+      const vehicleList = document.getElementById("vehicleList");
+
+      crosswalkList.innerHTML = "";
+      vehicleList.innerHTML = "";
+
+      for (let i = 1; i <= config.crosswalks; i++) {
+        crosswalkList.innerHTML += createRangeInput(
+          `crosswalk_${i}`,
+          `人行横道 ${i} 单次通过人数`,
+          0,
+          200,
+          30,
+          "人"
+        );
+      }
+
+      for (let i = 1; i <= config.lanes; i++) {
+        vehicleList.innerHTML += createRangeInput(
+          `vehicle_${i}`,
+          `车辆方向 ${i} 单次通过车辆数`,
+          0,
+          300,
+          40,
+          "辆"
+        );
+      }
+
+      bindRangeEvents();
+    }
+
+    function createRangeInput(id, label, min, max, value, unit) {
+      return `
+        <div class="mini-card">
+          <label for="${id}">
+            ${label}：
+            <span class="range-value" id="${id}_value">${value}${unit}</span>
+          </label>
+          <input
+            id="${id}"
+            type="range"
+            min="${min}"
+            max="${max}"
+            value="${value}"
+            data-unit="${unit}"
+          />
+        </div>
+      `;
+    }
+
+    function bindRangeEvents() {
+      document.querySelectorAll("input[type='range']").forEach(input => {
+        input.addEventListener("input", () => {
+          const valueDom = document.getElementById(`${input.id}_value`);
+          valueDom.textContent = input.value + input.dataset.unit;
+          calculateResult();
+        });
+      });
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomSimulate() {
+      const env = environment.value;
+      const time = timePeriod.value;
+      const condition = roadCondition.value;
+      const config = intersectionConfig[intersectionType.value];
+
+      const profile = flowProfiles[env];
+      const factor = timeFactor[time] || [1, 1];
+      const conditionFactor = roadConditionFactor[condition];
+
+      const basePed = profile.ped * factor[0] * conditionFactor.ped;
+      const baseVeh = profile.veh * factor[1] * conditionFactor.veh;
+
+      for (let i = 1; i <= config.crosswalks; i++) {
+        const input = document.getElementById(`crosswalk_${i}`);
+        const value = Math.max(
+          0,
+          Math.round(basePed / config.crosswalks + randomInt(-8, 15))
+        );
+
+        input.value = value;
+        document.getElementById(`crosswalk_${i}_value`).textContent = value + "人";
+      }
+
+      for (let i = 1; i <= config.lanes; i++) {
+        const input = document.getElementById(`vehicle_${i}`);
+        const value = Math.max(
+          0,
+          Math.round(baseVeh / config.lanes + randomInt(-10, 25))
+        );
+
+        input.value = value;
+        document.getElementById(`vehicle_${i}_value`).textContent = value + "辆";
+      }
+
+      calculateResult();
+    }
+
+    function sumInputs(prefix, count) {
+      let total = 0;
+
+      for (let i = 1; i <= count; i++) {
+        total += Number(document.getElementById(`${prefix}_${i}`).value);
+      }
+
+      return total;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function calculateResult() {
+      const env = environment.value;
+      const type = intersectionType.value;
+      const condition = roadCondition.value;
+
+      const config = intersectionConfig[type];
+      const profile = flowProfiles[env];
+      const conditionFactor = roadConditionFactor[condition];
+
+      const cycle = Number(document.getElementById("cycle").value) || 90;
+      const threshold = Number(document.getElementById("threshold").value) || 20;
+
+      const totalPed = sumInputs("crosswalk", config.crosswalks);
+      const totalVeh = sumInputs("vehicle", config.lanes);
+
+      const pedPressure = totalPed * conditionFactor.ped + conditionFactor.extraPed;
+      const vehPressure = totalVeh * conditionFactor.veh;
+
+      const priorPed = profile.pedPrior;
+      const priorVeh = profile.vehPrior;
+
+      const totalPressure = pedPressure + vehPressure || 1;
+
+      const likelihoodPed = clamp(
+        0.15 + 0.75 * (pedPressure / totalPressure),
+        0.05,
+        0.95
+      );
+
+      const likelihoodVeh = clamp(
+        0.15 + 0.75 * (vehPressure / totalPressure),
+        0.05,
+        0.95
+      );
+
+      const denominator = likelihoodPed * priorPed + likelihoodVeh * priorVeh;
+
+      const posteriorPed = (likelihoodPed * priorPed) / denominator;
+      const posteriorVeh = (likelihoodVeh * priorVeh) / denominator;
+
+      let pedGreen = Math.round(cycle * posteriorPed);
+
+      if (condition === "pedPriority") {
+        pedGreen += 8;
+      }
+
+      if (condition === "rain") {
+        pedGreen += 5;
+      }
+
+      if (condition === "accident") {
+        pedGreen = Math.min(pedGreen, Math.round(cycle * 0.45));
+      }
+
+      pedGreen = clamp(pedGreen, 15, 60);
+
+      let vehGreen = cycle - pedGreen;
+      vehGreen = clamp(vehGreen, 30, 75);
+      pedGreen = cycle - vehGreen;
+
+      const eachVehiclePhase = Math.round(vehGreen / config.phases);
+
+      document.getElementById("totalPed").textContent = totalPed + " 人";
+      document.getElementById("totalVeh").textContent = totalVeh + " 辆";
+      document.getElementById("pedProb").textContent = posteriorPed.toFixed(2);
+      document.getElementById("vehProb").textContent = posteriorVeh.toFixed(2);
+      document.getElementById("pedGreen").textContent = pedGreen + " 秒";
+      document.getElementById("vehGreen").textContent = vehGreen + " 秒";
+
+      const advice = buildAdvice({
+        totalPed,
+        totalVeh,
+        posteriorPed,
+        posteriorVeh,
+        pedGreen,
+        vehGreen,
+        eachVehiclePhase,
+        config,
+        conditionFactor,
+        cycle,
+        threshold
+      });
+
+      document.getElementById("advice").innerHTML = advice.text;
+      document.getElementById("log").textContent = advice.log;
+
+      renderIntersectionVisual({
+        totalPed,
+        totalVeh,
+        posteriorPed,
+        posteriorVeh,
+        pedGreen,
+        vehGreen,
+        eachVehiclePhase,
+        config,
+        conditionFactor,
+        cycle,
+        threshold
+      });
+    }
+
+    function buildAdvice(data) {
+      let level = "平稳";
+
+      if (data.totalVeh > 180 || data.totalPed > 140) {
+        level = "高负载";
+      } else if (data.totalVeh > 100 || data.totalPed > 80) {
+        level = "中等负载";
+      }
+
+      const priority =
+        data.posteriorPed >= data.posteriorVeh
+          ? "行人通行优先"
+          : "车辆通行优先";
+
+      const text = `
+        <strong>路口综合状态：</strong>${level}<br/>
+        <strong>当前调控倾向：</strong>${priority}<br/>
+        <strong>建议方案：</strong>
+        总周期 ${data.cycle} 秒，其中行人绿灯 ${data.pedGreen} 秒，
+        车辆绿灯总时长 ${data.vehGreen} 秒。
+        当前为 ${data.config.name}，建议车辆相位数为 ${data.config.phases}，
+        单车辆相位约 ${data.eachVehiclePhase} 秒。<br/>
+        <strong>触发阈值：</strong>
+        当下一周期概率变化超过 ${data.threshold}% 时，系统执行新的灯时长调整。
+      `;
+
+      const log =
+`【AI 调控计算日志】
+路口类型：${data.config.name}
+路口情况：${data.conditionFactor.risk}
+本周期行人总量：${data.totalPed} 人
+本周期车辆总量：${data.totalVeh} 辆
+
+贝叶斯修正结果：
+P(P|A) = ${data.posteriorPed.toFixed(4)}
+P(V|A) = ${data.posteriorVeh.toFixed(4)}
+
+最终灯时长：
+行人绿灯：${data.pedGreen} 秒
+车辆绿灯总时长：${data.vehGreen} 秒
+单车辆相位建议：${data.eachVehiclePhase} 秒
+
+系统结论：
+${priority}，当前交通状态为 ${level}，系统已根据人流、车流、环境、时间段和路口类型完成动态配时。`;
+
+      return { text, log };
+    }
+
+    function renderIntersectionVisual(data) {
+      const env = environment.value;
+      const type = intersectionType.value;
+      const condition = roadCondition.value;
+
+      const timeText = timePeriod.options[timePeriod.selectedIndex]
+        ? timePeriod.options[timePeriod.selectedIndex].textContent
+        : "";
+
+      const envText = {
+        campus: "学校 / 校园周边",
+        business: "商圈 / 步行街周边",
+        residential: "居民区路口",
+        mainroad: "城市主干道路口",
+        hospital: "医院周边路口",
+        industrial: "工业园区路口"
+      }[env];
+
+      const typeText = intersectionConfig[type].name;
+      const conditionText = roadConditionFactor[condition].risk;
+
+      const isNight = timeText.includes("夜");
+      const isRain = condition === "rain";
+      const isAccident = condition === "accident";
+      const isHeavy = condition === "heavy";
+      const isCrowded = condition === "crowded";
+      const isPedPriority = condition === "pedPriority";
+
+      const skyColor = isNight ? "#0f172a" : "#bfdbfe";
+      const groundColor = isNight ? "#1e293b" : "#bbf7d0";
+      const roadColor = isNight ? "#334155" : "#4b5563";
+      const roadLineColor = isNight ? "#cbd5e1" : "#fef3c7";
+      const textColor = isNight ? "#e5e7eb" : "#1e3a8a";
+      const subTextColor = isNight ? "#cbd5e1" : "#334155";
+
+      const carCount = Math.min(44, Math.max(3, Math.round(data.totalVeh / 5)));
+      const pedCount = Math.min(50, Math.max(2, Math.round(data.totalPed / 4)));
+
+      let svg = `
+        <svg viewBox="0 0 900 520" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="520" fill="${skyColor}" />
+          <rect x="0" y="78" width="900" height="442" fill="${groundColor}" />
+
+          <text x="24" y="36" fill="${textColor}" font-size="22" font-weight="900">
+            ${envText}｜${timeText}
+          </text>
+
+          <text x="24" y="64" fill="${subTextColor}" font-size="15">
+            路口类型：${typeText}　路口情况：${conditionText}
+          </text>
+      `;
+
+      svg += renderEnvironmentBuildings(env, isNight);
+      svg += renderRoad(type, roadColor, roadLineColor);
+      svg += renderCrosswalk(type);
+      svg += renderTrafficLights(data, isPedPriority);
+      svg += renderVehicles(type, carCount, isHeavy, isCrowded);
+      svg += renderPedestrians(type, pedCount, isPedPriority);
+      svg += renderConditionOverlay(condition, isRain, isAccident, isHeavy);
+
+      svg += `
+          <rect x="610" y="390" width="260" height="102" rx="14" fill="rgba(255,255,255,0.90)" stroke="#93c5fd"/>
+          <text x="628" y="418" fill="#1d4ed8" font-size="17" font-weight="900">AI 调控状态</text>
+          <text x="628" y="446" fill="#111827" font-size="14">行人绿灯：${data.pedGreen} 秒　P(P|A)：${data.posteriorPed.toFixed(2)}</text>
+          <text x="628" y="470" fill="#111827" font-size="14">车辆绿灯：${data.vehGreen} 秒　P(V|A)：${data.posteriorVeh.toFixed(2)}</text>
+          <text x="628" y="492" fill="#6b7280" font-size="13">人流 ${data.totalPed} 人 / 车流 ${data.totalVeh} 辆</text>
+        </svg>
+      `;
+
+      document.getElementById("intersectionVisual").innerHTML = svg;
+
+      document.getElementById("visualNote").innerHTML =
+        `当前模拟：<strong>${envText}</strong>，<strong>${timeText}</strong>，` +
+        `<strong>${typeText}</strong>，状态为 <strong>${conditionText}</strong>。` +
+        `系统根据本周期 ${data.totalPed} 名行人和 ${data.totalVeh} 辆车动态绘制路口状态。`;
+    }
+
+    function renderEnvironmentBuildings(env, isNight) {
+      const textColor = isNight ? "#e5e7eb" : "#1f2937";
+
+      const configs = {
+        campus: [
+          ["教学楼", 40, 98, "#60a5fa"],
+          ["操场", 700, 112, "#22c55e"]
+        ],
+        business: [
+          ["商场", 42, 98, "#f97316"],
+          ["写字楼", 700, 98, "#818cf8"]
+        ],
+        residential: [
+          ["居民楼", 42, 98, "#a78bfa"],
+          ["社区公园", 690, 120, "#34d399"]
+        ],
+        mainroad: [
+          ["监控杆", 42, 105, "#94a3b8"],
+          ["公交站", 710, 125, "#facc15"]
+        ],
+        hospital: [
+          ["医院", 42, 98, "#f87171"],
+          ["急救通道", 690, 122, "#fb7185"]
+        ],
+        industrial: [
+          ["厂房", 42, 98, "#64748b"],
+          ["物流园", 700, 112, "#f59e0b"]
+        ]
+      };
+
+      let svg = "";
+
+      configs[env].forEach(item => {
+        svg += `
+          <rect x="${item[1]}" y="${item[2]}" width="118" height="58" rx="10" fill="${item[3]}" opacity="0.92"/>
+          <text x="${item[1] + 18}" y="${item[2] + 36}" fill="${textColor}" font-size="16" font-weight="900">${item[0]}</text>
+        `;
+      });
+
+      return svg;
+    }
+
+    function renderRoad(type, roadColor, roadLineColor) {
+      let svg = "";
+
+      if (type === "cross") {
+        svg += `
+          <rect x="0" y="220" width="900" height="110" fill="${roadColor}" />
+          <rect x="395" y="78" width="110" height="442" fill="${roadColor}" />
+          <line x1="0" y1="275" x2="900" y2="275" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+          <line x1="450" y1="78" x2="450" y2="520" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+        `;
+      }
+
+      if (type === "t") {
+        svg += `
+          <rect x="0" y="220" width="900" height="110" fill="${roadColor}" />
+          <rect x="395" y="78" width="110" height="250" fill="${roadColor}" />
+          <line x1="0" y1="275" x2="900" y2="275" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+          <line x1="450" y1="78" x2="450" y2="330" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+        `;
+      }
+
+      if (type === "y") {
+        svg += `
+          <path d="M450 285 L450 82" stroke="${roadColor}" stroke-width="112" stroke-linecap="round"/>
+          <path d="M450 285 L130 505" stroke="${roadColor}" stroke-width="112" stroke-linecap="round"/>
+          <path d="M450 285 L770 505" stroke="${roadColor}" stroke-width="112" stroke-linecap="round"/>
+          <path d="M450 285 L450 82" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+          <path d="M450 285 L130 505" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+          <path d="M450 285 L770 505" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+        `;
+      }
+
+      if (type === "schoolGate") {
+        svg += `
+          <rect x="0" y="230" width="900" height="105" fill="${roadColor}" />
+          <line x1="0" y1="282" x2="900" y2="282" stroke="${roadLineColor}" stroke-width="4" stroke-dasharray="24 18"/>
+          <rect x="360" y="120" width="180" height="70" rx="12" fill="#60a5fa"/>
+          <text x="402" y="163" fill="#0f172a" font-size="22" font-weight="900">校门</text>
+        `;
+      }
+
+      return svg;
+    }
+
+    function renderCrosswalk(type) {
+      let svg = "";
+
+      function zebra(x, y, w, h, vertical) {
+        let s = "";
+
+        for (let i = 0; i < 7; i++) {
+          if (vertical) {
+            s += `<rect x="${x + i * 12}" y="${y}" width="7" height="${h}" fill="#f8fafc" opacity="0.92"/>`;
+          } else {
+            s += `<rect x="${x}" y="${y + i * 12}" width="${w}" height="7" fill="#f8fafc" opacity="0.92"/>`;
+          }
+        }
+
+        return s;
+      }
+
+      if (type === "cross") {
+        svg += zebra(310, 236, 70, 80, true);
+        svg += zebra(520, 236, 70, 80, true);
+        svg += zebra(410, 145, 80, 70, false);
+        svg += zebra(410, 345, 80, 70, false);
+      }
+
+      if (type === "t") {
+        svg += zebra(310, 236, 70, 80, true);
+        svg += zebra(520, 236, 70, 80, true);
+        svg += zebra(410, 145, 80, 70, false);
+      }
+
+      if (type === "y") {
+        svg += `
+          <rect x="390" y="250" width="120" height="20" fill="#f8fafc" opacity="0.92"/>
+          <rect x="370" y="320" width="120" height="20" fill="#f8fafc" opacity="0.92" transform="rotate(-35 430 330)"/>
+          <rect x="410" y="320" width="120" height="20" fill="#f8fafc" opacity="0.92" transform="rotate(35 470 330)"/>
+        `;
+      }
+
+      if (type === "schoolGate") {
+        svg += zebra(410, 235, 85, 90, true);
+      }
+
+      return svg;
+    }
+
+    function renderTrafficLights(data, isPedPriority) {
+      const pedColor =
+        data.posteriorPed >= data.posteriorVeh || isPedPriority
+          ? "#22c55e"
+          : "#ef4444";
+
+      const vehColor =
+        data.posteriorVeh > data.posteriorPed && !isPedPriority
+          ? "#22c55e"
+          : "#ef4444";
+
+      return `
+        <g>
+          <rect x="360" y="180" width="28" height="70" rx="8" fill="#111827"/>
+          <circle cx="374" cy="200" r="8" fill="${vehColor}"/>
+          <circle cx="374" cy="224" r="8" fill="#facc15" opacity="0.65"/>
+
+          <rect x="510" y="330" width="28" height="70" rx="8" fill="#111827"/>
+          <circle cx="524" cy="350" r="8" fill="${pedColor}"/>
+          <circle cx="524" cy="374" r="8" fill="#facc15" opacity="0.65"/>
+
+          <text x="548" y="356" font-size="14" fill="#065f46" font-weight="900">人行灯</text>
+          <text x="285" y="203" font-size="14" fill="#7f1d1d" font-weight="900">车行灯</text>
+        </g>
+      `;
+    }
+
+    function renderVehicles(type, count, isHeavy, isCrowded) {
+      const colors = ["#2563eb", "#dc2626", "#f59e0b", "#10b981", "#8b5cf6"];
+      let svg = "";
+
+      for (let i = 0; i < count; i++) {
+        let x;
+        let y;
+        let rotate = 0;
+
+        if (type === "cross") {
+          const route = i % 4;
+
+          if (route === 0) {
+            x = 40 + (i * 43) % 780;
+            y = 236;
+            rotate = 0;
+          } else if (route === 1) {
+            x = 780 - (i * 47) % 760;
+            y = 292;
+            rotate = 180;
+          } else if (route === 2) {
+            x = 418;
+            y = 92 + (i * 39) % 390;
+            rotate = 90;
+          } else {
+            x = 470;
+            y = 480 - (i * 41) % 390;
+            rotate = -90;
+          }
+        } else if (type === "t") {
+          const route = i % 3;
+
+          if (route === 0) {
+            x = 40 + (i * 43) % 780;
+            y = 236;
+            rotate = 0;
+          } else if (route === 1) {
+            x = 780 - (i * 47) % 760;
+            y = 292;
+            rotate = 180;
+          } else {
+            x = 425;
+            y = 90 + (i * 34) % 210;
+            rotate = 90;
+          }
+        } else if (type === "y") {
+          const route = i % 3;
+
+          if (route === 0) {
+            x = 430;
+            y = 95 + (i * 35) % 190;
+            rotate = 90;
+          } else if (route === 1) {
+            x = 175 + (i * 31) % 250;
+            y = 470 - (i * 19) % 170;
+            rotate = -35;
+          } else {
+            x = 720 - (i * 31) % 250;
+            y = 470 - (i * 19) % 170;
+            rotate = 35;
+          }
+        } else {
+          x = 40 + (i * 48) % 820;
+          y = i % 2 === 0 ? 244 : 292;
+          rotate = i % 2 === 0 ? 0 : 180;
+        }
+
+        const color = colors[i % colors.length];
+
+        svg += `
+          <g transform="translate(${x}, ${y}) rotate(${rotate})">
+            <rect x="-17" y="-10" width="34" height="20" rx="5" fill="${color}" stroke="#111827" stroke-width="1"/>
+            <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#dbeafe" opacity="0.88"/>
+          </g>
+        `;
+      }
+
+      if (isHeavy || isCrowded) {
+        svg += `
+          <rect x="585" y="214" width="250" height="36" rx="12" fill="${isHeavy ? "#dc2626" : "#f97316"}" opacity="0.86"/>
+          <text x="616" y="238" fill="#ffffff" font-size="18" font-weight="900">
+            ${isHeavy ? "严重拥堵区域" : "轻度拥堵区域"}
+          </text>
+        `;
+      }
+
+      return svg;
+    }
+
+    function renderPedestrians(type, count, isPedPriority) {
+      let svg = "";
+      const fill = isPedPriority ? "#16a34a" : "#7c3aed";
+
+      const zones =
+        type === "schoolGate"
+          ? [[365, 188], [545, 188], [365, 350], [545, 350]]
+          : [[330, 195], [570, 195], [330, 355], [570, 355], [260, 285], [640, 285]];
+
+      for (let i = 0; i < count; i++) {
+        const zone = zones[i % zones.length];
+        const x = zone[0] + ((i * 17) % 50) - 25;
+        const y = zone[1] + ((i * 23) % 42) - 21;
+
+        svg += `
+          <g transform="translate(${x}, ${y})">
+            <circle cx="0" cy="-7" r="5" fill="${fill}"/>
+            <line x1="0" y1="-2" x2="0" y2="12" stroke="${fill}" stroke-width="3"/>
+            <line x1="-7" y1="4" x2="7" y2="4" stroke="${fill}" stroke-width="3"/>
+            <line x1="0" y1="12" x2="-6" y2="22" stroke="${fill}" stroke-width="3"/>
+            <line x1="0" y1="12" x2="6" y2="22" stroke="${fill}" stroke-width="3"/>
+          </g>
+        `;
+      }
+
+      if (isPedPriority) {
+        svg += `
+          <rect x="42" y="390" width="210" height="52" rx="14" fill="#dcfce7" stroke="#22c55e"/>
+          <text x="65" y="423" fill="#166534" font-size="20" font-weight="900">行人优先模式已启用</text>
+        `;
+      }
+
+      return svg;
+    }
+
+    function renderConditionOverlay(condition, isRain, isAccident, isHeavy) {
+      let svg = "";
+
+      if (isRain) {
+        for (let i = 0; i < 34; i++) {
+          const x = 10 + i * 28;
+          svg += `<line x1="${x}" y1="90" x2="${x - 16}" y2="135" stroke="#60a5fa" stroke-width="3" opacity="0.75"/>`;
+        }
+
+        svg += `
+          <rect x="42" y="390" width="200" height="52" rx="14" fill="#dbeafe" stroke="#60a5fa"/>
+          <text x="68" y="423" fill="#1d4ed8" font-size="20" font-weight="900">雨雪低能见度</text>
+        `;
+      }
+
+      if (isAccident) {
+        svg += `
+          <polygon points="660,250 710,250 685,205" fill="#f97316" stroke="#7c2d12" stroke-width="3"/>
+          <text x="676" y="240" fill="#111827" font-size="28" font-weight="900">!</text>
+          <rect x="610" y="270" width="150" height="34" rx="10" fill="#fed7aa" stroke="#fb923c"/>
+          <text x="633" y="293" fill="#9a3412" font-size="17" font-weight="900">事故 / 施工</text>
+        `;
+      }
+
+      if (isHeavy) {
+        svg += `
+          <circle cx="790" cy="150" r="48" fill="#fee2e2" stroke="#dc2626" stroke-width="4"/>
+          <text x="760" y="158" fill="#991b1b" font-size="20" font-weight="900">高压</text>
+        `;
+      }
+
+      return svg;
+    }
+
+    function resetForm() {
+      document.getElementById("cycle").value = 90;
+      document.getElementById("threshold").value = 20;
+      environment.value = "campus";
+      intersectionType.value = "cross";
+      roadCondition.value = "normal";
+      renderTimeOptions();
+      renderInputs();
+      randomSimulate();
+    }
+
+    renderTimeOptions();
+    renderInputs();
+    randomSimulate();
+  </script>
+</body>
+</html>
